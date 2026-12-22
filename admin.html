@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>Admin Panel - SportBanter Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,19 +29,20 @@
       <span class="text-2xl">⚙️</span>
       <h2 class="text-xl font-black text-neon tracking-wider uppercase">Admin Portal</h2>
     </div>
-    <p class="text-xs text-slate-400 mb-6">Enter your administrator credentials to access the management dashboard.</p>
+    <p class="text-xs text-slate-400 mb-6">Sign in with your Supabase admin account.</p>
     
-    <div class="space-y-4">
+    <form class="space-y-4" onsubmit="login(event)">
       <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Username</label>
-        <input type="text" id="login-username" placeholder="default: admin" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+        <label for="login-email" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Email</label>
+        <input type="email" id="login-email" required autocomplete="username" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
-        <input type="password" id="login-password" placeholder="default: admin123" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+        <label for="login-password" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
+        <input type="password" id="login-password" required autocomplete="current-password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
       </div>
-      <button onclick="login()" class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest transition shadow-lg shadow-neon/20 mt-2">Login to Dashboard 🚀</button>
-    </div>
+      <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest transition shadow-lg shadow-neon/20 mt-2 disabled:opacity-60">Login to Dashboard 🚀</button>
+      <p id="login-msg" role="alert" class="text-center text-xs font-bold text-red-400"></p>
+    </form>
   </div>
 
   <!-- MAIN DASHBOARD CONTAINER -->
@@ -51,9 +53,9 @@
       <div class="flex flex-wrap gap-2">
         <button onclick="switchTab('upload')" id="tab-upload" class="text-xs bg-neon text-black font-extrabold px-3.5 py-2 rounded-xl transition shadow">Upload File</button>
         <button onclick="switchTab('manage')" id="tab-manage" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Manage Posts 🗑️</button>
-        <button onclick="switchTab('downloader')" id="tab-downloader" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">API Downloader 🎬</button>
         <button onclick="switchTab('settings')" id="tab-settings" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Settings ⚙️</button>
         <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 rounded-xl transition border border-slate-700">View Site ➔</a>
+        <button onclick="logout()" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Log out</button>
       </div>
     </div>
 
@@ -71,8 +73,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Select Media File (Image, GIF, or .mp4)</label>
-          <input type="file" id="media_file" accept="image/*,video/mp4,image/gif" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-neon file:text-black hover:file:bg-emerald-400 cursor-pointer">
+          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Select Media File (Image, GIF, or .mp4, up to 50 MB)</label>
+          <input type="file" id="media_file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-neon file:text-black hover:file:bg-emerald-400 cursor-pointer">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -107,49 +109,30 @@
       <p id="manage-msg" class="text-center text-xs mt-3 font-bold"></p>
     </div>
 
-    <!-- TAB 3: API VIDEO DOWNLOADER UTILITY WITH COMMUNITY INSTANCE -->
-    <div id="section-downloader" class="hidden space-y-4">
-      <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">API Social Video Downloader</h3>
-      <p class="text-[11px] text-slate-500 mb-4">Paste any Instagram, TikTok, YouTube, or Facebook video URL. The community instance API will extract the direct raw .mp4 file.</p>
-
-      <div class="flex gap-2">
-        <input type="url" id="source-link" placeholder="Paste link (Instagram, TikTok, YouTube, Facebook)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon">
-        <button onclick="processDownloadLink()" class="bg-neon text-black font-extrabold px-4 py-2.5 rounded-xl text-xs transition whitespace-nowrap">Generate 🔍</button>
-      </div>
-
-      <div id="download-result-box" class="hidden mt-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-        <p class="text-xs text-slate-300 font-medium">Raw .mp4 video stream extracted:</p>
-        <a id="download-btn-link" href="#" target="_blank" download="sports_meme_video.mp4" class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest text-center transition shadow-lg shadow-neon/20 block">💾 Download .MP4 Video to Device</a>
-        <span class="text-[10px] text-slate-500 text-center">Once saved to your device, switch to the "Upload File" tab to publish it directly!</span>
-      </div>
-      <p id="downloader-msg" class="text-center text-xs mt-3 font-bold"></p>
-    </div>
-
-    <!-- TAB 4: ACCOUNT SETTINGS -->
+    <!-- TAB 3: ACCOUNT SETTINGS -->
     <div id="section-settings" class="hidden space-y-4">
-      <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Change Admin Credentials</h3>
-      
-      <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">New Username</label>
-        <input type="text" id="new-username" placeholder="Enter new username" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon">
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">New Password</label>
-        <input type="password" id="new-password" placeholder="Enter new password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon">
-      </div>
-
-      <button onclick="saveAccountSettings()" class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest transition mt-4">Save Account Settings 💾</button>
+      <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Change Password</h3>
+      <form class="space-y-4" onsubmit="changePassword(event)">
+        <div>
+          <label for="new-password" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">New Password (at least 12 characters)</label>
+          <input type="password" id="new-password" required minlength="12" autocomplete="new-password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+        </div>
+        <div>
+          <label for="new-password-2" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Repeat New Password</label>
+          <input type="password" id="new-password-2" required minlength="12" autocomplete="new-password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest transition">Change Password 💾</button>
+      </form>
       <p id="settings-msg" class="text-center text-xs mt-3 font-bold"></p>
     </div>
 
   </div>
 
   <!-- SUPABASE JS CLIENT -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script>
-    const SUPABASE_URL = 'https://ayfkiofamrnnsmerfcpf.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_67CCvUlVyJCJukihrXheHg_CNCiP5VM';
+    const SUPABASE_URL = 'https://lbfzexqgfqrosjtzquia.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nv3Na20JYq2qcJXZ0nbslA_3jukltF2';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const leagues = {
@@ -157,29 +140,69 @@
       basketball: ['NBA', 'EuroLeague', 'National Teams']
     };
 
-    function getCredentials() {
-      return {
-        user: localStorage.getItem('admin_user') || 'admin',
-        pass: localStorage.getItem('admin_pass') || 'admin123'
-      };
+    // Post text comes from the database, so always escape it before it goes into the page.
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = v => /^https:\/\//i.test(v || '') ? v : '';
+    const isVideo = p => p.type === 'video' || /\.mp4($|\?)/i.test(p.media_url || '');
+    const MAX_BYTES = 50 * 1024 * 1024;
+    const TYPES = { 'image/jpeg': ['jpg', 'image'], 'image/png': ['png', 'image'], 'image/webp': ['webp', 'image'], 'image/gif': ['gif', 'gif'], 'video/mp4': ['mp4', 'video'] };
+    let managedPosts = [];
+
+    function say(id, text, tone) {
+      const el = document.getElementById(id);
+      el.className = `text-center text-xs mt-3 font-bold ${{ ok: 'text-neon', bad: 'text-red-400', wait: 'text-amber-400' }[tone]}`;
+      el.innerText = text;
     }
 
-    function login() {
-      const uInput = document.getElementById('login-username').value.trim();
-      const pInput = document.getElementById('login-password').value.trim();
-      const creds = getCredentials();
+    // This page only hides or shows the dashboard. The real protection is in the
+    // database rules (supabase/setup.sql), which reject anyone who is not an admin.
+    async function openDashboard() {
+      const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
+      if (error || !isAdmin) {
+        await supabaseClient.auth.signOut();
+        say('login-msg', error ? 'The database is not set up yet. Run supabase/setup.sql in Supabase first.' : 'This account is not an admin.', 'bad');
+        return;
+      }
+      document.getElementById('login-box').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      updateCompetitions();
+    }
 
-      if (uInput === creds.user && pInput === creds.pass) {
-        document.getElementById('login-box').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'block';
-        updateCompetitions();
-      } else {
-        alert('Invalid Username or Password!');
+    async function login(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      say('login-msg', '', 'bad');
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById('login-email').value.trim(),
+          password: document.getElementById('login-password').value
+        });
+        if (error) say('login-msg', error.message, 'bad');
+        else await openDashboard();
+      } finally {
+        document.getElementById('login-password').value = '';
+        btn.disabled = false;
       }
     }
 
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      location.reload();
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const p = document.getElementById('new-password').value;
+      if (p !== document.getElementById('new-password-2').value) return say('settings-msg', 'The two passwords do not match.', 'bad');
+      const { error } = await supabaseClient.auth.updateUser({ password: p });
+      if (error) return say('settings-msg', error.message, 'bad');
+      e.target.reset();
+      say('settings-msg', 'Password changed.', 'ok');
+    }
+
     function switchTab(tab) {
-      ['upload', 'manage', 'downloader', 'settings'].forEach(t => {
+      ['upload', 'manage', 'settings'].forEach(t => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
@@ -191,30 +214,7 @@
         }
       });
       
-      if(tab === 'manage') {
-        fetchManagePosts();
-      } else if(tab === 'settings') {
-        const creds = getCredentials();
-        document.getElementById('new-username').value = creds.user;
-      }
-    }
-
-    function saveAccountSettings() {
-      const newU = document.getElementById('new-username').value.trim();
-      const newP = document.getElementById('new-password').value.trim();
-      const msg = document.getElementById('settings-msg');
-
-      if (!newU || !newP) {
-        msg.className = "text-center text-xs mt-3 font-bold text-red-400";
-        msg.innerText = "Username and password cannot be empty!";
-        return;
-      }
-
-      localStorage.setItem('admin_user', newU);
-      localStorage.setItem('admin_pass', newP);
-
-      msg.className = "text-center text-xs mt-3 font-bold text-neon";
-      msg.innerText = "Account settings saved successfully!";
+      if (tab === 'manage') fetchManagePosts();
     }
 
     function updateCompetitions() {
@@ -235,20 +235,16 @@
       }
 
       const file = fileInput.files[0];
+      const kind = TYPES[file.type];
+      if (!kind) return say('status-msg', 'Use a JPG, PNG, WebP, GIF or MP4 file.', 'bad');
+      if (file.size > MAX_BYTES) return say('status-msg', 'That file is over 50 MB. Choose a smaller one.', 'bad');
+      const [fileExt, mediaType] = kind;
       btn.disabled = true;
       btn.innerText = 'Uploading file to storage...';
       msg.innerText = '';
 
       try {
-        let mediaType = 'image';
-        if (file.type.includes('gif')) {
-          mediaType = 'gif';
-        } else if (file.type.includes('video') || file.name.endsWith('.mp4')) {
-          mediaType = 'video';
-        }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+        const fileName = `${Date.now()}_${crypto.randomUUID()}.${fileExt}`;
         const filePath = `uploads/${fileName}`;
 
         const { error: storageError } = await supabaseClient.storage
@@ -276,7 +272,10 @@
         };
 
         const { error: dbError } = await supabaseClient.from('posts').insert([payload]);
-        if (dbError) throw dbError;
+        if (dbError) {
+          await supabaseClient.storage.from('memes').remove([filePath]); // don't leave an unused file behind
+          throw dbError;
+        }
 
         msg.className = 'text-center text-xs mt-3 font-bold text-neon';
         msg.innerText = 'Success! File uploaded and published.';
@@ -302,7 +301,7 @@
       loader.style.display = 'none';
 
       if (error) {
-        container.innerHTML = `<p class="text-red-400 text-xs text-center">Error fetching posts: ${error.message}</p>`;
+        container.innerHTML = `<p class="text-red-400 text-xs text-center">Error fetching posts: ${esc(error.message)}</p>`;
         return;
       }
 
@@ -311,22 +310,23 @@
         return;
       }
 
-      container.innerHTML = data.map(post => {
-        const isVideo = post.type === 'video' || post.media_url.endsWith('.mp4');
-        const mediaTag = isVideo 
-          ? `<video src="${post.media_url}" class="w-12 h-12 object-cover rounded-lg bg-black"></video>`
-          : `<img src="${post.media_url}" class="w-12 h-12 object-cover rounded-lg bg-black">`;
+      managedPosts = data;
+      container.innerHTML = data.map((post, i) => {
+        const url = esc(safeUrl(post.media_url));
+        const mediaTag = isVideo(post)
+          ? `<video src="${url}" preload="metadata" muted class="w-12 h-12 object-cover rounded-lg bg-black flex-shrink-0"></video>`
+          : `<img src="${url}" alt="" loading="lazy" class="w-12 h-12 object-cover rounded-lg bg-black flex-shrink-0">`;
 
         return `
           <div class="bg-slate-950 border border-slate-800/80 p-3 rounded-xl flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 overflow-hidden">
               ${mediaTag}
               <div class="flex flex-col truncate">
-                <span class="text-xs font-bold text-slate-200 truncate">${post.title}</span>
-                <span class="text-[10px] text-amber-400 uppercase font-semibold">${post.sport} • ${post.competition}</span>
+                <span class="text-xs font-bold text-slate-200 truncate">${esc(post.title)}</span>
+                <span class="text-[10px] text-amber-400 uppercase font-semibold">${esc(post.sport)} • ${esc(post.competition)}</span>
               </div>
             </div>
-            <button onclick="deletePost('${post.id}', '${post.media_url}')" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            <button onclick="deletePost(${i})" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
               Delete 🗑️
             </button>
           </div>
@@ -334,7 +334,8 @@
       }).join('');
     }
 
-    async function deletePost(postId, mediaUrl) {
+    async function deletePost(index) {
+      const { id: postId, media_url: mediaUrl } = managedPosts[index];
       if (!confirm('Are you sure you want to permanently delete this post?')) return;
 
       const msg = document.getElementById('manage-msg');
@@ -342,14 +343,13 @@
       msg.innerText = "Deleting post...";
 
       try {
-        const { error: dbError } = await supabaseClient.from('posts').delete().eq('id', postId);
+        const { data: removed, error: dbError } = await supabaseClient.from('posts').delete().eq('id', postId).select('id');
         if (dbError) throw dbError;
+        if (!removed.length) throw new Error('Nothing was deleted. Log in again and retry.');
 
-        if (mediaUrl.includes('/memes/')) {
-          const filePath = mediaUrl.split('/memes/pop/')[1] || mediaUrl.split('/memes/')[1];
-          if (filePath) {
-            await supabaseClient.storage.from('memes').remove([filePath]);
-          }
+        const bucket = `${SUPABASE_URL}/storage/v1/object/public/memes/`;
+        if (mediaUrl.startsWith(bucket)) {
+          await supabaseClient.storage.from('memes').remove([decodeURIComponent(mediaUrl.slice(bucket.length))]);
         }
 
         msg.className = "text-center text-xs mt-3 font-bold text-neon";
@@ -362,54 +362,7 @@
       }
     }
 
-    // COBALT COMMUNITY INSTANCE API INTEGRATION
-    async function processDownloadLink() {
-      const link = document.getElementById('source-link').value.trim();
-      const msg = document.getElementById('downloader-msg');
-      const resultBox = document.getElementById('download-result-box');
-      const downloadBtn = document.getElementById('download-btn-link');
-
-      if (!link) {
-        alert("Please paste a valid video URL.");
-        return;
-      }
-
-      msg.className = "text-center text-xs mt-3 font-bold text-amber-400";
-      msg.innerText = "Extracting video stream via community instance... Please wait.";
-      resultBox.classList.add('hidden');
-
-      try {
-        // Target an active public community instance endpoint
-        const communityInstanceUrl = `https://co.wuk.sh/api/json`;
-
-        const response = await fetch(communityInstanceUrl, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            url: link,
-            videoQuality: '720'
-          })
-        });
-
-        const data = await response.json();
-
-        if (data && data.url) {
-          downloadBtn.href = data.url;
-          resultBox.classList.remove('hidden');
-          msg.className = "text-center text-xs mt-3 font-bold text-neon";
-          msg.innerText = "Success! Direct .mp4 video link generated. Click below to download.";
-        } else {
-          throw new Error(data.text || "Could not resolve video stream. Please check link validity.");
-        }
-
-      } catch (err) {
-        msg.className = "text-center text-xs mt-3 font-bold text-red-400";
-        msg.innerText = `Extraction Error: ${err.message}.`;
-      }
-    }
+    supabaseClient.auth.getSession().then(({ data }) => { if (data.session) openDashboard(); });
   </script>
 </body>
 </html>
