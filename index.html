@@ -22,6 +22,8 @@
     }
   </script>
   <style>
+    /* Ad boxes stay hidden until you have real adverts. To show them, delete this line. */
+    .ad-slot { display: none !important; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0B0F17; }
     ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 4px; }
@@ -31,7 +33,7 @@
 <body class="bg-stadium text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-neon selection:text-black" onclick="closeAllShareMenus(event)">
 
   <!-- TOP BANNER AD -->
-  <div class="w-full bg-slate-900/80 border-b border-slate-800 py-2 px-4 text-center">
+  <div class="ad-slot w-full bg-slate-900/80 border-b border-slate-800 py-2 px-4 text-center">
     <div class="max-w-5xl mx-auto bg-stadium border border-dashed border-slate-700/60 rounded-xl p-2.5 text-xs text-slate-400 flex items-center justify-center gap-2 shadow-inner">
       <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">ADVERTISEMENT</span>
       <span>Top Leaderboard Banner Space (728x90)</span>
@@ -62,9 +64,6 @@
 
         <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
           <span id="item-count" class="text-xs bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg text-slate-400 font-semibold shadow-inner">0 Memes</span>
-          <a href="admin.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-1.5 shadow">
-            <span>Admin</span> ⚙️
-          </a>
         </div>
       </div>
 
@@ -108,7 +107,7 @@
 
   <!-- MAIN WRAPPER WITH PC SIDE ADS -->
   <div class="max-w-[1500px] mx-auto w-full flex-grow flex gap-4 p-4">
-    <aside class="hidden xl:block w-[160px] flex-shrink-0">
+    <aside class="ad-slot hidden xl:block w-[160px] flex-shrink-0">
       <div class="sticky top-44 bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-3 text-center min-h-[600px] flex flex-col items-center justify-center gap-2 text-slate-500 shadow-xl">
         <span class="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">ADVERT</span>
         <span class="text-xs leading-relaxed font-mono">160x600<br>Skyscraper</span>
@@ -122,14 +121,15 @@
       </div>
       
       <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <button id="load-more" onclick="showMore()" class="hidden mx-auto mt-8 px-6 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 transition">Show more memes</button>
       
-      <div class="my-8 w-full bg-slate-900/90 border border-dashed border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2 shadow-lg">
+      <div class="ad-slot my-8 w-full bg-slate-900/90 border border-dashed border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2 shadow-lg">
         <span class="bg-amber-500/20 text-amber-400 text-[10px] px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-widest">SPONSORED FEED AD</span>
         <span>In-Feed Native Advertisement / Banner Slot</span>
       </div>
     </main>
 
-    <aside class="hidden xl:block w-[160px] flex-shrink-0">
+    <aside class="ad-slot hidden xl:block w-[160px] flex-shrink-0">
       <div class="sticky top-44 bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-3 text-center min-h-[600px] flex flex-col items-center justify-center gap-2 text-slate-500 shadow-xl">
         <span class="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">ADVERT</span>
         <span class="text-xs leading-relaxed font-mono">160x600<br>Skyscraper</span>
@@ -138,7 +138,7 @@
   </div>
 
   <!-- FIXED BOTTOM STICKY BANNER -->
-  <div class="sticky bottom-0 z-40 bg-stadium/95 backdrop-blur-md border-t border-slate-800 p-2 text-center shadow-2xl">
+  <div class="ad-slot sticky bottom-0 z-40 bg-stadium/95 backdrop-blur-md border-t border-slate-800 p-2 text-center shadow-2xl">
     <div class="max-w-4xl mx-auto bg-slate-900 border border-dashed border-slate-700/60 rounded-xl p-2 text-xs text-slate-400 flex items-center justify-between px-4">
       <div class="flex items-center gap-2">
         <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">SPONSORED</span>
@@ -183,6 +183,7 @@
     <div class="max-w-6xl mx-auto pt-8 mt-8 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-slate-600">
       <span>&copy; 2026 SPORTBANTER. All Rights Reserved. Hosted on Hostinger.</span>
       <span>Designed for Sports Fans Worldwide 🏆</span>
+      <a href="admin.html" rel="nofollow" class="hover:text-slate-400">Admin</a>
     </div>
   </footer>
 
@@ -208,7 +209,7 @@
   <div id="toast" class="fixed bottom-16 right-6 bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold px-4 py-2.5 rounded-xl shadow-2xl hidden z-50 text-xs transition">Link copied to clipboard! 🚀</div>
 
   <!-- SUPABASE JS CLIENT -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script>
     const SUPABASE_URL = 'https://ayfkiofamrnnsmerfcpf.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_67CCvUlVyJCJukihrXheHg_CNCiP5VM';
@@ -219,6 +220,15 @@
       basketball: ['NBA', 'EuroLeague', 'National Teams']
     };
 
+    // Post text comes from the database, so always escape it before it goes into the page.
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = v => /^https:\/\//i.test(v || '') ? v : '';
+    const isVideo = p => p.type === 'video' || /\.mp4($|\?)/i.test(p.media_url || '');
+    // Older posts say "soccer", newer ones "football". Treat them as the same sport.
+    const sportOf = p => p.sport === 'soccer' ? 'football' : p.sport;
+    const PAGE = 24;
+    let shown = PAGE;
+    let visiblePosts = [];
     let allPosts = [];
     let searchQuery = '';
 
@@ -227,10 +237,10 @@
       document.getElementById('loading').style.display = 'none';
 
       if (error) {
-        document.getElementById('feed-grid').innerHTML = `<p class="text-red-400 col-span-full text-center font-bold py-10">Error loading feed: ${error.message}</p>`;
+        document.getElementById('feed-grid').innerHTML = `<p class="text-red-400 col-span-full text-center font-bold py-10">Error loading feed: ${esc(error.message)}</p>`;
         return;
       }
-      allPosts = data || [];
+      allPosts = (data || []).filter(p => safeUrl(p.media_url));
       renderFeed();
     }
 
@@ -267,55 +277,63 @@
       renderFeed();
     }
 
-    function renderFeed() {
+    function showMore() {
+      shown += PAGE;
+      renderFeed(true);
+    }
+
+    function renderFeed(keepCount) {
+      if (keepCount !== true) shown = PAGE;
       const grid = document.getElementById('feed-grid');
       const selectedSport = document.getElementById('sport-dropdown').value;
       const tickedLeagues = Array.from(document.querySelectorAll('input[name="league-filter"]:checked')).map(cb => cb.value);
       const tickedFormats = Array.from(document.querySelectorAll('input[name="format-filter"]:checked')).map(cb => cb.value);
 
       const filtered = allPosts.filter(post => {
-        if (selectedSport !== 'all' && post.sport !== selectedSport) return false;
-        if (selectedSport !== 'all' && tickedLeagues.length > 0 && !tickedLeagues.includes(post.competition)) return false;
+        if (selectedSport !== 'all' && sportOf(post) !== selectedSport) return false;
+        if (selectedSport !== 'all' && tickedLeagues.length > 0 && tickedLeagues.length < leagues[selectedSport].length && !tickedLeagues.includes(post.competition)) return false;
         if (tickedFormats.length > 0 && !tickedFormats.includes(post.type)) return false;
         if (searchQuery && !post.title?.toLowerCase().includes(searchQuery) && !post.competition?.toLowerCase().includes(searchQuery)) return false;
         return true;
       });
 
-      document.getElementById('item-count').innerText = `${filtered.length} Memes`;
+      document.getElementById('item-count').innerText = `${filtered.length} ${filtered.length === 1 ? 'Meme' : 'Memes'}`;
+      document.getElementById('load-more').classList.toggle('hidden', filtered.length <= shown);
+      visiblePosts = filtered.slice(0, shown);
 
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="col-span-full text-center py-24 text-slate-500 font-bold">NO MEMES FOUND MATCHING THESE CRITERIA.</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map((post, index) => {
-        const isVideo = post.type === 'video' || post.media_url.endsWith('.mp4');
-        let mediaHtml = isVideo 
-          ? `<video src="${post.media_url}" class="w-full h-full object-cover pointer-events-none" muted playsinline></video>`
-          : `<img src="${post.media_url}" alt="${post.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out" loading="lazy">`;
+      grid.innerHTML = visiblePosts.map((post, index) => {
+        const url = esc(post.media_url);
+        const title = esc(post.title || 'Sports meme');
+        const mediaHtml = isVideo(post)
+          ? `<video src="${url}" class="w-full h-full object-cover pointer-events-none" muted playsinline preload="metadata"></video>`
+          : `<img src="${url}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out" loading="lazy" onerror="mediaFailed(this)">`;
 
-        const safeTitle = (post.title || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         const encodedUrl = encodeURIComponent(post.media_url);
-        const encodedText = encodeURIComponent(`Check out this sports meme: ${post.title} ${post.media_url}`);
+        const encodedText = encodeURIComponent(`Check out this sports meme: ${post.title || ''} ${post.media_url}`);
 
         return `
           <div class="group bg-stadiumCard rounded-2xl overflow-hidden border border-slate-800/80 flex flex-col shadow-xl hover:border-slate-700 transition duration-300">
-            <div onclick="openModal('${post.media_url}', '${safeTitle}', '${post.type}')" class="h-64 bg-black flex items-center justify-center overflow-hidden relative cursor-pointer">
+            <div onclick="openModal(${index})" class="h-64 bg-black flex items-center justify-center overflow-hidden relative cursor-pointer">
               ${mediaHtml}
               <div class="absolute top-3 right-3 flex gap-1.5">
                 <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/80 text-neon border border-neon/30 backdrop-blur-md shadow-md">
-                  ${post.type || 'IMAGE'}
+                  ${esc(post.type || 'IMAGE')}
                 </span>
               </div>
               <div class="absolute bottom-3 left-3">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-stadium/90 text-amber-400 border border-amber-500/30 backdrop-blur-md shadow-md">
-                  🏆 ${post.competition || post.sport}
+                  🏆 ${esc(post.competition || sportOf(post))}
                 </span>
               </div>
             </div>
 
             <div class="p-4 flex flex-col flex-grow justify-between gap-3">
-              <h3 onclick="openModal('${post.media_url}', '${safeTitle}', '${post.type}')" class="text-sm font-bold text-slate-100 line-clamp-2 cursor-pointer hover:text-neon transition leading-snug">${post.title}</h3>
+              <h3 onclick="openModal(${index})" class="text-sm font-bold text-slate-100 line-clamp-2 cursor-pointer hover:text-neon transition leading-snug">${title}</h3>
               
               <!-- CONSOLIDATED SHARE DROPDOWN MENU -->
               <div class="pt-2 border-t border-slate-800/80 flex justify-end relative">
@@ -325,14 +343,14 @@
 
                 <div id="share-menu-${index}" class="hidden absolute bottom-10 right-0 w-48 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl z-40 py-1.5 text-xs">
                   <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">📘 Facebook</a>
-                  <a href="https://www.instagram.com/" target="_blank" onclick="copyLink('${post.media_url}')" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition" title="Copies link for Instagram">📸 Instagram (Copy Link)</a>
+                  <a href="https://www.instagram.com/" target="_blank" onclick="copyLink(visiblePosts[${index}].media_url)" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition" title="Copies link for Instagram">📸 Instagram (Copy Link)</a>
                   <a href="https://twitter.com/intent/tweet?text=${encodedText}" target="_blank" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">✖️ X (Twitter)</a>
                   <a href="fb-messenger://share?link=${encodedUrl}" target="_blank" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">💬 Messenger</a>
                   <a href="https://api.whatsapp.com/send?text=${encodedText}" target="_blank" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">🟢 WhatsApp</a>
                   <a href="viber://forward?text=${encodedText}" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">🟣 Viber</a>
                   <a href="sms:?body=${encodedText}" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">📱 SMS</a>
                   <a href="mailto:?subject=Check out this sports meme&body=${encodedText}" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition">📧 Email</a>
-                  <a href="https://www.tiktok.com/" target="_blank" onclick="copyLink('${post.media_url}')" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition" title="Copies link for TikTok">🎵 TikTok (Copy Link)</a>
+                  <a href="https://www.tiktok.com/" target="_blank" onclick="copyLink(visiblePosts[${index}].media_url)" class="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-800 text-slate-300 hover:text-white transition" title="Copies link for TikTok">🎵 TikTok (Copy Link)</a>
                 </div>
               </div>
 
@@ -357,13 +375,21 @@
       });
     }
 
-    function openModal(url, title, type) {
+    function mediaFailed(img) {
+      const note = document.createElement('span');
+      note.className = 'text-xs text-slate-500 font-bold';
+      note.innerText = 'This picture is no longer available';
+      img.replaceWith(note);
+    }
+
+    function openModal(index) {
+      const post = visiblePosts[index];
+      const url = esc(post.media_url);
       const modal = document.getElementById('media-modal');
-      const content = document.getElementById('modal-content');
-      document.getElementById('modal-title').innerText = title;
-      content.innerHTML = (type === 'video' || url.endsWith('.mp4'))
+      document.getElementById('modal-title').innerText = post.title || '';
+      document.getElementById('modal-content').innerHTML = isVideo(post)
         ? `<video src="${url}" class="max-h-[75vh] w-auto rounded-xl" controls autoplay playsinline></video>`
-        : `<img src="${url}" alt="${title}" class="max-h-[75vh] w-auto object-contain rounded-xl">`;
+        : `<img src="${url}" alt="${esc(post.title)}" class="max-h-[75vh] w-auto object-contain rounded-xl">`;
       modal.style.display = 'flex';
     }
 
@@ -404,6 +430,8 @@
     function closeLegalModal() {
       document.getElementById('legal-modal').style.display = 'none';
     }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeLegalModal(); } });
 
     fetchMemes();
   </script>
