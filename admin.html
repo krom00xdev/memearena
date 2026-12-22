@@ -155,12 +155,12 @@
     }
 
     // This page only hides or shows the dashboard. The real protection is in the
-    // database rules (supabase/secure.sql), which reject anyone who is not an admin.
+    // database rules (supabase/setup.sql), which reject anyone who is not an admin.
     async function openDashboard() {
       const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
       if (error || !isAdmin) {
         await supabaseClient.auth.signOut();
-        say('login-msg', error ? 'The database is not set up yet. Run supabase/secure.sql in Supabase first.' : 'This account is not an admin.', 'bad');
+        say('login-msg', error ? 'The database is not set up yet. Run supabase/setup.sql in Supabase first.' : 'This account is not an admin.', 'bad');
         return;
       }
       document.getElementById('login-box').style.display = 'none';
