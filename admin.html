@@ -52,6 +52,7 @@
       <h2 class="text-lg font-black text-neon uppercase tracking-wider">Admin Control Center</h2>
       <div class="flex flex-wrap gap-2">
         <button onclick="switchTab('upload')" id="tab-upload" class="text-xs bg-neon text-black font-extrabold px-3.5 py-2 rounded-xl transition shadow">Upload File</button>
+        <button onclick="switchTab('link')" id="tab-link" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Add from Link 🔗</button>
         <button onclick="switchTab('manage')" id="tab-manage" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Manage Posts 🗑️</button>
         <button onclick="switchTab('settings')" id="tab-settings" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-3.5 py-2 rounded-xl transition border border-slate-800">Settings ⚙️</button>
         <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 rounded-xl transition border border-slate-700">View Site ➔</a>
@@ -97,10 +98,41 @@
       </form>
     </div>
 
+    <!-- ADD A VIDEO FROM A LINK -->
+    <div id="section-link" class="hidden">
+      <form id="link-form" onsubmit="publishLink(event)" class="space-y-4">
+        <div>
+          <label for="link-url" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">TikTok, Instagram or Facebook Video Link</label>
+          <input type="url" id="link-url" required oninput="checkLink()" placeholder="https://www.tiktok.com/@name/video/123..." autocomplete="off" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+          <p id="link-check" role="status" class="text-xs mt-2 font-bold"></p>
+        </div>
+        <div id="link-preview"></div>
+        <div>
+          <label for="link-title" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Title / Caption</label>
+          <input type="text" id="link-title" required placeholder="e.g. Unbelievable last minute goal!" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-neon transition">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="link-sport" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Sport</label>
+            <select id="link-sport" onchange="fillLeagues('link-sport', 'link-competition')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 font-bold focus:outline-none focus:border-neon">
+              <option value="football">⚽ Football</option>
+              <option value="basketball">🏀 Basketball</option>
+            </select>
+          </div>
+          <div>
+            <label for="link-competition" class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Competition / League</label>
+            <select id="link-competition" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 font-bold focus:outline-none focus:border-neon"></select>
+          </div>
+        </div>
+        <button type="submit" id="link-btn" disabled class="w-full bg-gradient-to-r from-emerald-600 to-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-widest transition disabled:opacity-50">Publish Video 🚀</button>
+        <p id="link-msg" role="status" class="text-center text-xs mt-3 font-bold"></p>
+      </form>
+    </div>
+
     <!-- TAB 2: MANAGE & DELETE POSTS -->
     <div id="section-manage" class="hidden space-y-4">
       <div class="flex justify-between items-center mb-2">
-        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Manage Uploaded Memes</h3>
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Manage Posts</h3>
         <button onclick="fetchManagePosts()" class="text-[11px] bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">Refresh List 🔄</button>
       </div>
 
@@ -130,6 +162,7 @@
 
   <!-- SUPABASE JS CLIENT -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script src="embeds.js"></script>
   <script>
     const SUPABASE_URL = 'https://lbfzexqgfqrosjtzquia.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nv3Na20JYq2qcJXZ0nbslA_3jukltF2';
@@ -166,6 +199,7 @@
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
       updateCompetitions();
+      fillLeagues('link-sport', 'link-competition');
     }
 
     async function login(e) {
@@ -202,7 +236,7 @@
     }
 
     function switchTab(tab) {
-      ['upload', 'manage', 'settings'].forEach(t => {
+      ['upload', 'link', 'manage', 'settings'].forEach(t => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
@@ -218,9 +252,56 @@
     }
 
     function updateCompetitions() {
-      const sport = document.getElementById('sport').value;
-      const compSelect = document.getElementById('competition');
-      compSelect.innerHTML = leagues[sport].map(l => `<option value="${l}">${l}</option>`).join('');
+      fillLeagues('sport', 'competition');
+    }
+
+    function fillLeagues(sportId, leagueId) {
+      const sport = document.getElementById(sportId).value;
+      document.getElementById(leagueId).innerHTML = leagues[sport].map(l => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    let linkTimer;
+    function checkLink() {
+      clearTimeout(linkTimer);
+      const link = document.getElementById('link-url').value.trim();
+      const found = embedOf(link);
+      const note = document.getElementById('link-check');
+      const preview = document.getElementById('link-preview');
+      document.getElementById('link-btn').disabled = !found;
+      document.getElementById('link-msg').innerText = '';
+      preview.innerHTML = '';
+      note.className = `text-xs mt-2 font-bold ${found ? 'text-neon' : 'text-amber-400'}`;
+      if (!link) note.innerText = '';
+      else if (found) {
+        note.innerText = `${found.platform} video found. Check that it plays below. If it doesn't, it is private or can't be shown on other sites.`;
+        linkTimer = setTimeout(() => { preview.innerHTML = embedPlayer(found); }, 400);
+      } else if (isShortLink(link)) note.innerText = 'This is a short share link. Open it in your browser, wait for the video, then copy the full address from the address bar.';
+      else note.innerText = 'This is not a TikTok, Instagram or Facebook video link. Open the video itself and copy its address.';
+    }
+
+    async function publishLink(e) {
+      e.preventDefault();
+      const found = embedOf(document.getElementById('link-url').value);
+      if (!found) return checkLink();
+      const btn = document.getElementById('link-btn');
+      btn.disabled = true;
+      say('link-msg', 'Publishing...', 'wait');
+      const { error } = await supabaseClient.from('posts').insert([{
+        title: document.getElementById('link-title').value.trim(),
+        media_url: found.url,
+        type: 'video',
+        sport: document.getElementById('link-sport').value,
+        competition: document.getElementById('link-competition').value,
+        source: found.platform
+      }]);
+      if (error) {
+        btn.disabled = false;
+        return say('link-msg', error.code === '23505' ? 'This video is already on your site.' : `Not published: ${error.message}`, 'bad');
+      }
+      document.getElementById('link-form').reset();
+      fillLeagues('link-sport', 'link-competition');
+      checkLink();
+      say('link-msg', 'Published. The video is on your site.', 'ok');
     }
 
     async function uploadMeme(e) {
@@ -313,7 +394,10 @@
       managedPosts = data;
       container.innerHTML = data.map((post, i) => {
         const url = esc(safeUrl(post.media_url));
-        const mediaTag = isVideo(post)
+        const embed = embedOf(post.media_url);
+        const mediaTag = embed
+          ? `<span class="w-12 h-12 rounded-lg bg-slate-800 text-white flex-shrink-0 flex items-center justify-center" style="font-size:9px;font-weight:700">${embed.platform}</span>`
+          : isVideo(post)
           ? `<video src="${url}" preload="metadata" muted class="w-12 h-12 object-cover rounded-lg bg-black flex-shrink-0"></video>`
           : `<img src="${url}" alt="" loading="lazy" class="w-12 h-12 object-cover rounded-lg bg-black flex-shrink-0">`;
 

@@ -210,6 +210,7 @@
 
   <!-- SUPABASE JS CLIENT -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script src="embeds.js"></script>
   <script>
     const SUPABASE_URL = 'https://lbfzexqgfqrosjtzquia.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nv3Na20JYq2qcJXZ0nbslA_3jukltF2';
@@ -309,7 +310,8 @@
       grid.innerHTML = visiblePosts.map((post, index) => {
         const url = esc(post.media_url);
         const title = esc(post.title || 'Sports meme');
-        const mediaHtml = isVideo(post)
+        const embed = embedOf(post.media_url);
+        const mediaHtml = embed ? embedCard(embed) : isVideo(post)
           ? `<video src="${url}" class="w-full h-full object-cover pointer-events-none" muted playsinline preload="metadata"></video>`
           : `<img src="${url}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out" loading="lazy" onerror="mediaFailed(this)">`;
 
@@ -387,7 +389,8 @@
       const url = esc(post.media_url);
       const modal = document.getElementById('media-modal');
       document.getElementById('modal-title').innerText = post.title || '';
-      document.getElementById('modal-content').innerHTML = isVideo(post)
+      const embed = embedOf(post.media_url);
+      document.getElementById('modal-content').innerHTML = embed ? embedPlayer(embed) : isVideo(post)
         ? `<video src="${url}" class="max-h-[75vh] w-auto rounded-xl" controls autoplay playsinline></video>`
         : `<img src="${url}" alt="${esc(post.title)}" class="max-h-[75vh] w-auto object-contain rounded-xl">`;
       modal.style.display = 'flex';
@@ -413,7 +416,7 @@
 
       if (type === 'privacy') {
         title.innerText = "Privacy Policy";
-        body.innerHTML = "<p>We prioritize user privacy. No personal identification data or cookies are stored on third-party servers.</p>";
+        body.innerHTML = "<p>We do not ask visitors for personal data. Posts load from Supabase and GIFs from Giphy. When you play a TikTok, Instagram or Facebook video, it loads from that platform, which may set cookies and collect data under its own privacy policy.</p>";
       } else if (type === 'terms') {
         title.innerText = "Terms of Service";
         body.innerHTML = "<p>All media uploaded or shared must comply with international copyright laws.</p>";
@@ -422,7 +425,7 @@
         body.innerHTML = "<p>If you believe your copyrighted content is hosted without authorization, contact the administrator for immediate removal.</p>";
       } else if (type === 'cookies') {
         title.innerText = "Cookie Settings";
-        body.innerHTML = "<p>Only essential browser memory tokens are used to remember filter choices.</p>";
+        body.innerHTML = "<p>This site sets no advertising cookies of its own. TikTok, Instagram and Facebook may set cookies when you play one of their videos.</p>";
       }
       modal.style.display = 'flex';
     }
